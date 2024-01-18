@@ -1,45 +1,36 @@
 import requests
 
+# Specify the necessary parameters
+subdomain = "docs"
+docId = "nSV5r7CLQCWzKqZCz7qBor"
+tableId = "Form2"
+api_url = f"https://{subdomain}.getgrist.com/api/docs/{docId}/tables/{tableId}/records"
 api_key = "***REMOVED***"
-
+# Set up the API key for authorization
 headers = {
     "Authorization": f"Bearer {api_key}"
 }
 
-subdomain = "docs"
-doc_id = "nSV5r7CLQCWzKqZCz7qBor"
-table_id = "Form2"
+# Prepare the request body
+records = [
+    {
+        "fields": {"nom": "value1", "prenom": "value2"}
+    },
+    {
+        "fields": {"nom": "value3", "prenom": "value4"}
+    }
+    # Add more records as needed in the same format
+]
 
+data = {
+    "records": records
+}
 
-# Construct the URL using the provided variables
-url = f"https://{subdomain}.getgrist.com/api/docs/{doc_id}/tables/{table_id}/records"
-response = requests.get(url, headers=headers)
-
-# Check the response status code
+# Make the POST request
+response = requests.post(api_url, headers=headers, json=data)
+# Check the response status
 if response.status_code == 200:
-    data = response.json()
-    st.write(data)
-    print("Houra")
-    columns = data['records'][0]['fields'].keys()
-    print(list(columns)[0])
-    # Process the data as needed
+    print("Records added successfully!")
 else:
-    print(f"Request failed with status code {response.status_code}")
-
-
-
-
-
-
-
-# Send a GET request to the constructed URL
-response = requests.get(url)
-
-# Check the response status code
-if response.status_code == 200:
-    # Request was successful
-    data = response.json()  # Get the response data in JSON format
-    # Process the data as needed
-else:
-    # Request failed
-    print(f"Request failed with status code {response.status_code}")
+    print("Error adding records. Status code:", response.status_code)
+    print("Error message:", response.text)
